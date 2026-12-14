@@ -102,7 +102,11 @@ harbor run -c config.yaml --job-name parity-run1 --max-retries 0
 
 The last four changes apply only to the reference projects. Select `--oracle-profile original` to generate the filtered references without those changes. All profiles use the upstream formal tests. [Upstream reference PR](https://github.com/waynchi/gamedevbench/pull/16)
 
-The separate verifier uses `SYS_ADMIN`, `NET_ADMIN` and unconfined AppArmor and seccomp profiles for the upstream sandbox. A six-task public build previously timed out before grading with a 1,200-second setup budget. The public build allowance is now 3,600 seconds. Daytona support and campaign acceptance of the Docker/ModelRouter runs are pending. [Parity evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/323)
+The offline verifier uses Docker's default capabilities and AppArmor configuration. Bubblewrap needs unprivileged user namespaces and its own `/proc` mount before starting Godot. Docker's default seccomp filter blocked that setup on the parity host, so the verifier uses `seccomp:unconfined`. The tested host had AppArmor disabled and used the proc mount settings in the parity setup. An enforcing AppArmor profile must permit the inner mounts. [Upstream sandbox](https://github.com/waynchi/gamedevbench/blob/54589a477d6c1a15255707a861db6b01126797aa/gamedevbench/src/confinement.py#L560) · [Parity setup](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/README.md)
+
+An infrastructure failure leaves the verifier report and logs without a reward. Harbor treats the missing reward as a verifier error. Completed upstream validation results still determine the score. [Harbor verifier](https://github.com/harbor-framework/harbor/blob/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac/src/harbor/verifier/verifier.py#L257-L266)
+
+A six-task public build previously timed out before grading with a 1,200-second setup budget. The public build allowance is now 3,600 seconds. Daytona support and campaign acceptance of the Docker/ModelRouter runs are pending. [Parity evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/323)
 
 ## Troubleshooting
 
