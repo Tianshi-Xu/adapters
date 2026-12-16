@@ -13,7 +13,7 @@ An agent edits an existing Godot game to satisfy a natural-language request deri
 | Harbor component | GameDevBench source and behavior |
 | --- | --- |
 | Agent workspace | The adapter generates the prompt with upstream `create_task_prompt` and applies the upstream file filter to the starter project. The agent edits the project in `/workspace`. |
-| Verifier | Harbor transfers the finished workspace to a separate container. The verifier checks the formal test files against their upstream hashes, imports the project with Godot 4.4.1 and invokes the upstream validator under strict Bubblewrap confinement. |
+| Verifier | Harbor transfers the finished workspace to a separate offline container. The verifier checks the formal test files against their upstream hashes, protects `/logs/verifier` and `/tests/payload` as `root` (`0700`), imports the project with Godot 4.4.1, and runs the upstream validator as unprivileged user `nobody` (UID 65534). |
 | Oracle | Harbor installs the reference project from `tasks_gt/` into the workspace. It is graded with the same formal tests from `tasks/` used for agent submissions. Four reference projects have documented adjustments. |
 
 ## Generated Task Structure
@@ -39,7 +39,7 @@ The dataset manifest records the upstream revision and task list. Each task’s 
 
 ## Installation / Prerequisites
 
-Task generation requires Python 3.11+, uv, Git LFS and the pinned upstream checkout with its task archives materialized. For evaluation, use Linux x86-64, Python 3.12+, Docker with Compose v2 and Buildx, and a host that allows nested Bubblewrap namespaces. The public Dockerfile installs Godot 4.4.1 and the upstream runtime dependencies. The initial prebuilt-runtime oracle and parity runs used Harbor 0.23.0; the December 16 public-Dockerfile oracle and agent validations used Harbor 0.28.0. [Harbor 0.23.0 revision](https://github.com/harbor-framework/harbor/tree/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac)
+Task generation requires Python 3.11+, uv, Git LFS and the pinned upstream checkout with its task archives materialized. For evaluation, use standard Linux x86-64, Python 3.12+, and Docker with Compose v2 and Buildx under default security settings (no host `seccomp`, AppArmor, or `/proc` overrides required). The public Dockerfile installs Godot 4.4.1 and the upstream runtime dependencies. Current standard public-Dockerfile oracle and agent validations use Harbor 0.28.0; the earlier prebuilt-runtime parity runs used Harbor 0.23.0. [Harbor 0.23.0 revision](https://github.com/harbor-framework/harbor/tree/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac)
 
 ## Usage: Create Task Directories
 
@@ -71,9 +71,10 @@ Harbor allows network access during agent setup so it can install the selected a
 | --- | ---: | ---: |
 | Prebuilt shared runtime, full dataset | 333/333 | 0 |
 | Public Dockerfile, single-task build and oracle check | 1/1 | 0 |
-| Public Dockerfiles, full dataset with Harbor 0.28.0 | 333/333 | 0 |
+| Public Dockerfiles, full dataset with Harbor 0.28.0 (prior host `/proc` setting) | 333/333 | 0 |
+| Public Dockerfiles, standard default Docker with Harbor 0.28.0 | 333/333 | 0 |
 
-Both full runs gave every task reward 1 with the original formal test hashes. The December 16 public build used the revised verifier and the host-only `systempaths=unconfined` Docker option on the verifier container (not added to the shipped `tests/docker-compose.yaml`). In separate public-image smoke runs on `task_0006` with `--allow-agent-host`, Codex and Claude Code installed and reached authentication (HTTP 401) with dummy keys, and an end-to-end `codex@0.171.0` (`gpt-6.1-sol`, xhigh) run against ModelRouter installed online, completed inference, passed strict verification with matching formal test hashes, and scored reward `1.0`. [Run summary](docs/oracle-summary.json) · [Public-build oracle & control evidence](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/367c187eef71d6cb8aa8a169a10e99255945340f/adapters/gamedevbench/oracle/public-docker-2026-12-16) · [Original run screenshot](docs/oracle-terminal-screenshot.png) · [Original captured output](docs/oracle-terminal.txt)
+All full runs gave every task reward 1 with the original formal test hashes. The latest standard-Docker full run (`gdb-harbor-standard-20261216`) ran all 333 unmodified public tasks on Harbor `0.28.0` under default Docker security (`Seccomp=2`, zero host overrides), passing 333/333 with 0 execution errors and 333/333 formal test hash matches. Aligned controls on the same zero-privilege template verified: headless (`task_0006`) and display (`task_0030` via `xvfb-run`) oracle `1.0`, unmodified starter `0.0`, unreadable official `test.gd` raising `PermissionError` / `RewardFileNotFoundError` with no reward, an injected autoload attempting to write `/logs/verifier/reward.txt` and print a spoofed `VALIDATION_PASSED` rejected (`0.0`), Codex and Claude Code dummy-key setup reaching HTTP 401, and a live-key `codex@0.171.0` (`gpt-6.1-sol`, xhigh) end-to-end run on `task_0006` via `--allow-agent-host` scoring `1.0`. [Run summary](docs/oracle-summary.json) · [Standard-Docker 333/333 & control evidence](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/0f6f2bcf99d8c0054be0272a600fea2b576e2061/adapters/gamedevbench/oracle/public-docker-standard-2026-12-16) · [Prior public-build archive](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/367c187eef71d6cb8aa8a169a10e99255945340f/adapters/gamedevbench/oracle/public-docker-2026-12-16) · [Original run screenshot](docs/oracle-terminal-screenshot.png) · [Original captured output](docs/oracle-terminal.txt)
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -109,7 +110,7 @@ harbor run -c config.yaml --job-name parity-run1 --max-retries 0
 
 The last four changes apply only to the reference projects. Select `--oracle-profile original` to generate the filtered references without those changes. All profiles use the upstream formal tests. [Upstream reference PR](https://github.com/waynchi/gamedevbench/pull/16)
 
-The offline verifier uses Docker's default capabilities and AppArmor configuration. Bubblewrap needs unprivileged user namespaces and its own `/proc` mount before starting Godot. Docker's default seccomp filter blocked that setup on the parity host, so the verifier uses `seccomp:unconfined`. The tested host had AppArmor disabled and additionally added the host-only `security_opt: [..., systempaths=unconfined]` option during local verification so masked `/proc` paths do not block `bwrap --proc /proc`. An enforcing AppArmor profile must permit the inner mounts. [Upstream sandbox](https://github.com/waynchi/gamedevbench/blob/54589a477d6c1a15255707a861db6b01126797aa/gamedevbench/src/confinement.py#L560) · [Parity setup](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/reproduce/prepare.py#L65-L68)
+The offline verifier uses Harbor's separate `no-network` container under Docker's default capabilities, seccomp, and AppArmor settings (no nested Bubblewrap or host security overrides). During validation, `/logs/verifier`, `/tests`, and `/tests/payload` are restricted to `root` (`0700`), official test files are `0444`, and Godot runs as unprivileged user `nobody` (UID 65534) with an isolated environment and `xvfb-run` when `requires_display` is set. Formal test hashes are checked before and after execution. [Harbor verifier](https://github.com/harbor-framework/harbor/blob/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac/src/harbor/verifier/verifier.py#L257-L266)
 
 An infrastructure failure leaves the verifier report and logs without a reward. Harbor treats the missing reward as a verifier error. A completed validation earns a pass only with a single success marker and no failure marker. The submitted project and the official test still share the Godot process, so the check rejects ambiguous output while the upstream in-process grading limitation remains. [Harbor verifier](https://github.com/harbor-framework/harbor/blob/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac/src/harbor/verifier/verifier.py#L257-L266)
 
@@ -118,7 +119,8 @@ A six-task public build previously timed out before grading with a 1,200-second 
 ## Troubleshooting
 
 - **Task archive checksum mismatch.** Check the upstream revision and run `git lfs pull` in that checkout. A Git LFS pointer in place of the ZIP will fail the manifest check.
-- **Verifier fails at `pivot_root` or mounting `/proc`.** Check whether the host applies the verifier’s Compose permissions and supports nested namespaces; on Docker hosts that mask `/proc/*` by default, Bubblewrap requires unmasked `/proc` access (e.g., host-side `security_opt` with `systempaths=unconfined`). The verifier records the exception and validation details in `/logs/verifier/official_result.json`.
+- **Verifier fails during validation or display setup.** Inspect `/logs/verifier/official_result.json` and `/logs/verifier/official_validation.log` for the exception details, `outer_security`, and Godot/Xvfb output.
+- **Responses gateway without WebSocket support.** If you run Codex against a custom OpenAI Responses-compatible gateway that does not support WebSockets, set `supports_websockets = false` in your Codex provider configuration so Codex uses HTTPS directly instead of retrying WebSocket connections.
 
 ## Citation
 

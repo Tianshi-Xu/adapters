@@ -79,5 +79,67 @@
       "unmodified_starter_reward": 0.0,
       "unreadable_official_test": "RewardFileNotFoundError"
     }
+  },
+  "public_docker_standard_run": {
+    "eval_id": "gdb-harbor-standard-20261216",
+    "harbor_version": "0.28.0",
+    "base_image_recipe": "published Dockerfiles (unmodified)",
+    "confinement": "harbor-separate-container",
+    "host_only_security_option": null,
+    "expected": 333,
+    "completed": 333,
+    "passed": 333,
+    "execution_errors": 0,
+    "complete_unique_coverage": true,
+    "matching_formal_test_hashes": 333,
+    "default_seccomp_active_count": 333,
+    "evidence_revision": "0f6f2bcf99d8c0054be0272a600fea2b576e2061",
+    "evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/0f6f2bcf99d8c0054be0272a600fea2b576e2061/adapters/gamedevbench/oracle/public-docker-standard-2026-12-16",
+    "result_sha256": "b7d22e6b7790b1e46468336f6e56e48b82b8a34eb492145eae69370806ffa4ed",
+    "trial_archive_sha256": "482eea18184d6e7d08f46a913e65546250f78a55ae88817c8d18f2d8b99b90c8",
+    "controls_archive_sha256": "a8ee9c518e9dc84c165eb79b8c05dd3ea0397a03828c0bebceb307578f1ecf42",
+    "agent_setup_smokes": {
+      "codex": {
+        "setup_finished_at": "2026-12-16T08:05:18.888438Z",
+        "execution_started_at": "2026-12-16T08:05:18.888732Z",
+        "exception_type": "AgentAuthenticationError"
+      },
+      "claude": {
+        "setup_finished_at": "2026-12-16T08:05:11.205501Z",
+        "execution_started_at": "2026-12-16T08:05:11.205829Z",
+        "exception_type": "AgentAuthenticationError"
+      }
+    },
+    "agent_live_e2e_smoke": {
+      "task_id": "task_0006",
+      "agent": "codex@0.171.0",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh",
+      "setup_started_at": "2026-12-16T08:06:31.027684Z",
+      "setup_finished_at": "2026-12-16T08:06:43.210284Z",
+      "execution_started_at": "2026-12-16T08:06:43.210560Z",
+      "execution_finished_at": "2026-12-16T08:08:16.648825Z",
+      "verifier_finished_at": "2026-12-16T08:08:49.307589Z",
+      "exception_type": null,
+      "reward": 1.0,
+      "passed": true,
+      "confinement": "harbor-separate-container",
+      "default_seccomp": true,
+      "formal_test_hashes_match": true,
+      "endpoint_note": "ModelRouter via --allow-agent-host (hostname redacted in public archive)"
+    },
+    "verifier_controls": {
+      "oracle_headless_reward": 1.0,
+      "oracle_display_task_0030_reward": 1.0,
+      "unmodified_starter_reward": 0.0,
+      "unreadable_official_test": "RewardFileNotFoundError",
+      "tamper_and_spoof_rejected": {
+        "reward": 0.0,
+        "passed": false,
+        "submission_rejection": "Validation output did not contain a single unambiguous pass.",
+        "reward_open_blocked": true,
+        "tests_read_blocked": true
+      }
+    }
   }
 }
