@@ -85,6 +85,13 @@ The original runner passed **24, 25 and 23** tasks across three independent runs
 
 **Sample selection.** The 30-task sample was fixed before inference. It includes both tasks requiring display configuration on Linux (`0030`, `0059`), one task requiring a display upstream (`0072`), 12 headless variants and 15 other headless tasks, ranked by a hash of the pinned revision and task ID with at most one task per variant lineage and three per source repository. [Parity manifest](src/gamedevbench/tasks.parity30.yaml)
 
+**Reproduction.** Generate the 30-task parity split with `--split parity` and run the paired runners across three rounds:
+
+```bash
+uv run --frozen --project src/gamedevbench gamedevbench --source-dir /path/to/gamedevbench --split parity --output-dir datasets/gamedevbench-parity
+harbor run -p datasets/gamedevbench-parity -a codex -m openai/gpt-6.1-sol --ak version=0.171.0 --allow-agent-host <model-host> -n 6 --max-retries 0
+```
+
 ## Notes & Caveats
 
 | Affected tasks | Compatibility change |
