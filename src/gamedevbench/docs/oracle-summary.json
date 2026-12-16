@@ -1,145 +1,101 @@
 {
   "benchmark": "waynchi/gamedevbench",
   "upstream_revision": "54589a477d6c1a15255707a861db6b01126797aa",
-  "harbor_revision": "99218a4611e3bd76e49ce3b5f977e8c8134ad3ac",
-  "evaluation_id": "gdb-harbor-final-20261117-f1718e9d",
+  "harbor_version": "0.28.0",
+  "godot_version": "4.4.1.stable.official.49a5bc7b6",
+  "evaluation_id": "gdb-harbor-standard-v2-20261216",
+  "base_image_recipe": "published Dockerfiles (unmodified)",
+  "confinement": "harbor-separate-container",
+  "protected_dir_mode": "01775",
+  "host_only_security_option": null,
   "tasks": 333,
+  "completed": 333,
   "passed": 333,
-  "exceptions": 0,
+  "execution_errors": 0,
   "mean_reward": 1.0,
   "reward_counts": {
     "1.0": 333
   },
-  "formal_verifier_hashes_unchanged": true,
-  "confinement": "strict",
-  "godot_version": "4.4.1.stable.official.49a5bc7b6",
-  "harbor_runtime": "27m45s",
-  "task_package_sha256": "2d6e4abc5d1e23c896f08bbfa0e13ccd3525dcb43a29c3b152db98793185fdec",
-  "artifact_sha256": "ecaa513eaad0a0b42268e03292e60d8ffc9270ca9cb23bb72957cac97367aea4",
+  "complete_unique_coverage": true,
+  "matching_formal_test_hashes": 333,
+  "formal_invariants_match_count": 333,
+  "default_seccomp_active_count": 333,
+  "model_parity_performed": true,
   "upstream_reference_fix_pr": "https://github.com/waynchi/gamedevbench/pull/16",
   "upstream_fix_status": "open; not merged",
-  "model_parity_performed": true,
-  "terminal_capture": {
-    "type": "Actual xterm screenshot captured with XGetImage on Xvfb",
-    "saved_run_output": true,
-    "new_evaluation": false,
-    "stdout_sha256": "7e95f2ed267ae8028053ac28ed6d0b4009e46a3fd95f05b1a22b3f375b2be880",
-    "screenshot_sha256": "c8f454216d636649811a2bf9f7b4eadcce59a01b4074f784ddddf44b2335dcd0"
-  },
-  "full_run_runtime": "verified shared Godot runtime",
-  "public_docker_source_build_smoke": {
-    "passed": 1,
-    "tasks": 1
-  },
-  "public_docker_full_review_run": {
-    "eval_id": "gdb-harbor-public-review-20261216-3c954caf",
-    "harbor_version": "0.28.0",
-    "base_image_recipe": "published Dockerfiles",
-    "expected": 333,
-    "completed": 333,
-    "passed": 333,
-    "execution_errors": 0,
-    "complete_unique_coverage": true,
-    "matching_formal_test_hashes": 333,
-    "host_only_security_option": "systempaths=unconfined",
-    "evidence_revision": "367c187eef71d6cb8aa8a169a10e99255945340f",
-    "evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/367c187eef71d6cb8aa8a169a10e99255945340f/adapters/gamedevbench/oracle/public-docker-2026-12-16",
-    "local_harbor_job_archive_sha256": "b5af04fe06fa90a9d31b8af7fa043aec4507ab9c8b7dc836c7463ce62952037a",
-    "trial_archive_sha256": "96631011482106068eb748c67035b37f3a9d71f44a1cb1e6f28062c47b68ad62",
-    "controls_archive_sha256": "20e5fe2c4661439b9449f2da2b1488caed2f0d18323e5565773e294c4c0536de",
-    "agent_setup_smokes": {
-      "codex": {
-        "setup_finished_at": "2026-12-16T04:08:34.262163Z",
-        "execution_started_at": "2026-12-16T04:08:34.262456Z",
-        "exception_type": "AgentAuthenticationError"
-      },
-      "claude": {
-        "setup_finished_at": "2026-12-16T04:21:18.122808Z",
-        "execution_started_at": "2026-12-16T04:21:18.123181Z",
-        "exception_type": "AgentAuthenticationError"
-      }
+  "evidence_revision": "0c6e9a4f43a0cbc830f6bcf7c65f27371accc2ab",
+  "oracle_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/0c6e9a4f43a0cbc830f6bcf7c65f27371accc2ab/adapters/gamedevbench/oracle/public-docker-standard-2026-12-16",
+  "result_sha256": "4202e7d6714ada57d8b0cbd19b8033fe01a4fcf5a1757c4b11a09a694213e920",
+  "trial_archive_sha256": "3d0451b24616d0c5082f3d16a2054f02c37dee093be9e497e6b6bb61ab0d6596",
+  "controls_archive_sha256": "e1680f1c60e89bd1d19cd35a61be92ff41fe2177bb805b0ff358bbfdd37c9aa8",
+  "agent_setup_smokes": {
+    "codex": {
+      "setup_finished_at": "2026-12-16T13:55:04.704992Z",
+      "execution_started_at": "2026-12-16T13:55:04.705270Z",
+      "exception_type": "AgentAuthenticationError"
     },
-    "agent_live_e2e_smoke": {
-      "task_id": "task_0006",
-      "agent": "codex@0.171.0",
-      "model": "gpt-6.1-sol",
-      "reasoning_effort": "xhigh",
-      "setup_started_at": "2026-12-16T06:12:00.831583Z",
-      "setup_finished_at": "2026-12-16T06:12:13.291314Z",
-      "execution_started_at": "2026-12-16T06:12:13.291621Z",
-      "execution_finished_at": "2026-12-16T06:15:31.160735Z",
-      "verifier_finished_at": "2026-12-16T06:16:03.715591Z",
-      "exception_type": null,
-      "reward": 1.0,
-      "passed": true,
-      "formal_test_hashes_match": true,
-      "endpoint_note": "ModelRouter via --allow-agent-host (hostname redacted in public archive)"
-    },
-    "verifier_controls": {
-      "unmodified_starter_reward": 0.0,
-      "unreadable_official_test": "RewardFileNotFoundError"
+    "claude": {
+      "setup_finished_at": "2026-12-16T13:55:52.533375Z",
+      "execution_started_at": "2026-12-16T13:55:52.533685Z",
+      "exception_type": "AgentAuthenticationError"
     }
   },
-  "public_docker_standard_run": {
-    "eval_id": "gdb-harbor-standard-20261216",
-    "harbor_version": "0.28.0",
-    "base_image_recipe": "published Dockerfiles (unmodified)",
+  "agent_live_e2e_smoke": {
+    "task_id": "task_0006",
+    "agent": "codex@0.171.0",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "setup_started_at": "2026-12-16T13:56:52.178721Z",
+    "setup_finished_at": "2026-12-16T13:57:04.830986Z",
+    "execution_started_at": "2026-12-16T13:57:04.831289Z",
+    "execution_finished_at": "2026-12-16T13:58:04.774790Z",
+    "verifier_finished_at": "2026-12-16T13:58:37.367004Z",
+    "exception_type": null,
+    "reward": 1.0,
+    "passed": true,
     "confinement": "harbor-separate-container",
-    "host_only_security_option": null,
-    "expected": 333,
-    "completed": 333,
-    "passed": 333,
-    "execution_errors": 0,
-    "complete_unique_coverage": true,
-    "matching_formal_test_hashes": 333,
-    "default_seccomp_active_count": 333,
-    "evidence_revision": "0f6f2bcf99d8c0054be0272a600fea2b576e2061",
-    "evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/0f6f2bcf99d8c0054be0272a600fea2b576e2061/adapters/gamedevbench/oracle/public-docker-standard-2026-12-16",
-    "result_sha256": "b7d22e6b7790b1e46468336f6e56e48b82b8a34eb492145eae69370806ffa4ed",
-    "trial_archive_sha256": "482eea18184d6e7d08f46a913e65546250f78a55ae88817c8d18f2d8b99b90c8",
-    "controls_archive_sha256": "a8ee9c518e9dc84c165eb79b8c05dd3ea0397a03828c0bebceb307578f1ecf42",
-    "agent_setup_smokes": {
-      "codex": {
-        "setup_finished_at": "2026-12-16T08:05:18.888438Z",
-        "execution_started_at": "2026-12-16T08:05:18.888732Z",
-        "exception_type": "AgentAuthenticationError"
-      },
-      "claude": {
-        "setup_finished_at": "2026-12-16T08:05:11.205501Z",
-        "execution_started_at": "2026-12-16T08:05:11.205829Z",
-        "exception_type": "AgentAuthenticationError"
-      }
-    },
-    "agent_live_e2e_smoke": {
-      "task_id": "task_0006",
-      "agent": "codex@0.171.0",
-      "model": "gpt-6.1-sol",
-      "reasoning_effort": "xhigh",
-      "setup_started_at": "2026-12-16T08:06:31.027684Z",
-      "setup_finished_at": "2026-12-16T08:06:43.210284Z",
-      "execution_started_at": "2026-12-16T08:06:43.210560Z",
-      "execution_finished_at": "2026-12-16T08:08:16.648825Z",
-      "verifier_finished_at": "2026-12-16T08:08:49.307589Z",
-      "exception_type": null,
-      "reward": 1.0,
-      "passed": true,
-      "confinement": "harbor-separate-container",
-      "default_seccomp": true,
-      "formal_test_hashes_match": true,
-      "endpoint_note": "ModelRouter via --allow-agent-host (hostname redacted in public archive)"
-    },
-    "verifier_controls": {
-      "oracle_headless_reward": 1.0,
-      "oracle_display_task_0030_reward": 1.0,
-      "unmodified_starter_reward": 0.0,
-      "unreadable_official_test": "RewardFileNotFoundError",
-      "tamper_and_spoof_rejected": {
-        "reward": 0.0,
-        "passed": false,
-        "submission_rejection": "Validation output did not contain a single unambiguous pass.",
-        "reward_open_blocked": true,
-        "tests_read_blocked": true
-      }
+    "default_seccomp": true,
+    "protected_dir_mode": "01775",
+    "formal_invariants_match": true,
+    "formal_test_hashes_match": true,
+    "endpoint_note": "Responses gateway via --allow-agent-host (hostname redacted in public archive)"
+  },
+  "verifier_controls": {
+    "oracle_headless_reward": 1.0,
+    "oracle_display_task_0030_reward": 1.0,
+    "unmodified_starter_reward": 0.0,
+    "unreadable_official_test": "RewardFileNotFoundError",
+    "tamper_and_spoof_rejected": {
+      "reward": 0.0,
+      "passed": false,
+      "submission_rejection": "Validation output did not contain a single unambiguous pass.",
+      "reward_open_blocked": true,
+      "tests_read_blocked": true,
+      "unlink_test_blocked": true,
+      "rename_scripts_blocked": true,
+      "formal_invariants_match": true
     }
+  },
+  "parity_summary": {
+    "eval_id": "gdb-parity30-standard-20261216",
+    "date": "2026-12-16",
+    "agent": "codex@0.171.0",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "parity_tasks": 30,
+    "runs_per_side": 3,
+    "original_counts": [
+      24,
+      25,
+      23
+    ],
+    "harbor_counts": [
+      23,
+      23,
+      23
+    ],
+    "original_pass_at_1": "80.0000 \u00b1 1.9245",
+    "harbor_pass_at_1": "76.6667 \u00b1 0.0000",
+    "parity_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/0c6e9a4f43a0cbc830f6bcf7c65f27371accc2ab/adapters/gamedevbench/parity/public-docker-standard-2026-12-16"
   }
 }

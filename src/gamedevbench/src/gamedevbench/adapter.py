@@ -133,7 +133,7 @@ class GameDevBenchAdapter:
             raise ValueError("Task names must be stable, unique, and namespaced")
         description = (f"{len(rows)} GameDevBench Godot tasks from waynchi/gamedevbench@{REVISION}. "
                        "Original prompts and formal tests; declared oracle-only reference adaptations. "
-                       "Adapted by xts from the work of Wayne Chi and colleagues. On the fixed 30-task parity sample, Codex 0.171.0 with GPT-6.1 Sol averaged 76.67% pass@1 on both runners across three runs on Docker.")
+                       "Adapted by xts from the work of Wayne Chi and colleagues. On the fixed 30-task parity sample, Codex 0.171.0 with GPT-6.1 Sol averaged 80.00% pass@1 (original) and 76.67% pass@1 (Harbor) across three runs on Docker.")
         (self.output_dir / "dataset.toml").write_text(
             'schema_version = "1.0"\n\n[dataset]\nname = "gamedevbench/gamedevbench"\n'
             + 'description = ' + json.dumps(description) + '\n'
