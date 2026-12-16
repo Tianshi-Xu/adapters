@@ -39,7 +39,7 @@ The dataset manifest records the upstream revision and task list. Each task’s 
 
 ## Installation / Prerequisites
 
-Task generation requires Python 3.11+, uv, Git LFS and the pinned upstream checkout with its task archives materialized. For evaluation, use Linux x86-64, Python 3.12+, Docker with Compose v2 and Buildx, and a host that allows nested Bubblewrap namespaces. The public Dockerfile installs Godot 4.4.1 and the upstream runtime dependencies. The recorded evaluations used Harbor 0.23.0. [Harbor revision](https://github.com/harbor-framework/harbor/tree/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac)
+Task generation requires Python 3.11+, uv, Git LFS and the pinned upstream checkout with its task archives materialized. For evaluation, use Linux x86-64, Python 3.12+, Docker with Compose v2 and Buildx, and a host that allows nested Bubblewrap namespaces. The public Dockerfile installs Godot 4.4.1 and the upstream runtime dependencies. The initial prebuilt-runtime oracle and parity runs used Harbor 0.23.0; the December 16 public-Dockerfile oracle and agent validations used Harbor 0.28.0. [Harbor 0.23.0 revision](https://github.com/harbor-framework/harbor/tree/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac)
 
 ## Usage: Create Task Directories
 
@@ -59,7 +59,11 @@ From the adapters repository root, run the oracle on the generated tasks:
 
     harbor run -p datasets/gamedevbench -a oracle -n 2 --max-retries 0
 
-The oracle runs offline. Harbor allows 600 seconds for the agent and 1,320 seconds for verification, which includes project import and testing. Each environment requests two CPUs and 4 GiB of memory. Use the local dataset path while registry publication is pending. [Example job configuration](run_gamedevbench.yaml) · [Dataset registration PR](https://github.com/harbor-framework/harbor-datasets/pull/319)
+To run an installed agent from the public image, supply the model API host via `--allow-agent-host`:
+
+    harbor run -p datasets/gamedevbench -a codex -m openai/gpt-6.1-sol --ak version=0.171.0 --allow-agent-host api.openai.com -n 1 --max-retries 0
+
+Harbor allows network access during agent setup so it can install the selected agent. During execution, the agent can reach the model API host explicitly supplied with `--allow-agent-host`. The separate verifier stays offline. Harbor allows 600 seconds for the agent and 1,320 seconds for verification, which includes project import and testing. Each environment requests two CPUs and 4 GiB of memory. Use the local dataset path while registry publication is pending. [Example job configuration](run_gamedevbench.yaml) · [Dataset registration PR](https://github.com/harbor-framework/harbor-datasets/pull/319)
 
 ### Oracle validation
 
@@ -67,8 +71,9 @@ The oracle runs offline. Harbor allows 600 seconds for the agent and 1,320 secon
 | --- | ---: | ---: |
 | Prebuilt shared runtime, full dataset | 333/333 | 0 |
 | Public Dockerfile, single-task build and oracle check | 1/1 | 0 |
+| Public Dockerfiles, full dataset with Harbor 0.28.0 | 333/333 | 0 |
 
-All 333 full-run trials earned reward 1 with the original formal test hashes. [Terminal screenshot](docs/oracle-terminal-screenshot.png) · [Run summary](docs/oracle-summary.json) · [Captured output](docs/oracle-terminal.txt)
+Both full runs gave every task reward 1 with the original formal test hashes. The December 16 public build used the revised verifier and the host-only `systempaths=unconfined` Docker option on the verifier container (not added to the shipped `tests/docker-compose.yaml`). In separate public-image smoke runs on `task_0006` with `--allow-agent-host`, Codex and Claude Code installed and reached authentication (HTTP 401) with dummy keys, and an end-to-end `codex@0.171.0` (`gpt-6.1-sol`, xhigh) run against ModelRouter installed online, completed inference, passed strict verification with matching formal test hashes, and scored reward `1.0`. [Run summary](docs/oracle-summary.json) · [Public-build oracle & control evidence](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/367c187eef71d6cb8aa8a169a10e99255945340f/adapters/gamedevbench/oracle/public-docker-2026-12-16) · [Original run screenshot](docs/oracle-terminal-screenshot.png) · [Original captured output](docs/oracle-terminal.txt)
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -79,6 +84,8 @@ Both runners used Codex 0.171.0, model ID `gpt-6.1-sol`, xhigh reasoning effort 
 | Codex 0.171.0 | GPT-6.1 Sol (xhigh) | pass@1, mean ± sample SEM | 3 per runner | 30/333 (9.01%) | 76.67% ± 5.09 pp | 76.67% ± 0.00 pp |
 
 The original runner passed **25, 24 and 20** tasks in successive runs. Harbor passed **23, 23 and 23**. Both runners passed 69 of 90 scored trials. SEM is calculated across the three run percentages and reported in percentage points. [Experiment metadata](parity_experiment.json) · [Per-task results](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/paired_tasks.csv)
+
+The original runner's first-attempt counts were **24, 23 and 18**. The reported counts include the offline regrade of the three saved outputs for task 0052 after applying the same Linux scene-name alias as Harbor, plus the successful retry for task 0193 after a provider stream disconnect in round 3. [Score provenance](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/score_provenance.md)
 
 **Sample selection.** The sample was fixed before inference. It includes both tasks that needed display settings on Linux, one task that already required a display upstream, 12 headless variants and 15 other headless tasks. Within each group, selection used a hash of the pinned revision and task ID, taking at most one task per variant lineage and three per known source repository. The packaged manifest lists all 30 IDs and the selection rules. [Parity manifest](src/gamedevbench/tasks.parity30.yaml)
 
@@ -94,7 +101,7 @@ harbor run -c config.yaml --job-name parity-run1 --max-retries 0
 | Affected tasks | Compatibility change |
 | --- | --- |
 | 0030, 0059 | Enable a display during validation. |
-| 0051, 0052 | On case-sensitive Linux filesystems, supply a missing scene-name alias: `Main.tscn` resolves to `main.tscn` in 0051, and `player.tscn` resolves to `Player.tscn` in 0052. |
+| 0051, 0052 | On case-sensitive Linux filesystems, supply a missing scene-name alias: `Main.tscn` resolves to `main.tscn` in 0051, and `player.tscn` resolves to `Player.tscn` in 0052 (the `0052` alias was also applied offline when regrading the three saved original-runner outputs in parity). |
 | 0082 | The oracle retains the 15 walk atlas regions and repeats two existing frames on each cyclic run timeline to meet the formal 17-frame check. |
 | 0089 | The oracle retains the combined statistics label and adds the individual labels checked by the formal test. |
 | 0107 | The oracle defers the shader swap until the tested method is called with the original base materials. |
@@ -102,16 +109,16 @@ harbor run -c config.yaml --job-name parity-run1 --max-retries 0
 
 The last four changes apply only to the reference projects. Select `--oracle-profile original` to generate the filtered references without those changes. All profiles use the upstream formal tests. [Upstream reference PR](https://github.com/waynchi/gamedevbench/pull/16)
 
-The offline verifier uses Docker's default capabilities and AppArmor configuration. Bubblewrap needs unprivileged user namespaces and its own `/proc` mount before starting Godot. Docker's default seccomp filter blocked that setup on the parity host, so the verifier uses `seccomp:unconfined`. The tested host had AppArmor disabled and used the proc mount settings in the parity setup. An enforcing AppArmor profile must permit the inner mounts. [Upstream sandbox](https://github.com/waynchi/gamedevbench/blob/54589a477d6c1a15255707a861db6b01126797aa/gamedevbench/src/confinement.py#L560) · [Parity setup](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/README.md)
+The offline verifier uses Docker's default capabilities and AppArmor configuration. Bubblewrap needs unprivileged user namespaces and its own `/proc` mount before starting Godot. Docker's default seccomp filter blocked that setup on the parity host, so the verifier uses `seccomp:unconfined`. The tested host had AppArmor disabled and additionally added the host-only `security_opt: [..., systempaths=unconfined]` option during local verification so masked `/proc` paths do not block `bwrap --proc /proc`. An enforcing AppArmor profile must permit the inner mounts. [Upstream sandbox](https://github.com/waynchi/gamedevbench/blob/54589a477d6c1a15255707a861db6b01126797aa/gamedevbench/src/confinement.py#L560) · [Parity setup](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/blob/d1e2329f2b0464cd61891b05706465c53f35dd12/adapters/gamedevbench/reproduce/prepare.py#L65-L68)
 
-An infrastructure failure leaves the verifier report and logs without a reward. Harbor treats the missing reward as a verifier error. Completed upstream validation results still determine the score. [Harbor verifier](https://github.com/harbor-framework/harbor/blob/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac/src/harbor/verifier/verifier.py#L257-L266)
+An infrastructure failure leaves the verifier report and logs without a reward. Harbor treats the missing reward as a verifier error. A completed validation earns a pass only with a single success marker and no failure marker. The submitted project and the official test still share the Godot process, so the check rejects ambiguous output while the upstream in-process grading limitation remains. [Harbor verifier](https://github.com/harbor-framework/harbor/blob/99218a4611e3bd76e49ce3b5f977e8c8134ad3ac/src/harbor/verifier/verifier.py#L257-L266)
 
 A six-task public build previously timed out before grading with a 1,200-second setup budget. The public build allowance is now 3,600 seconds. Daytona support and campaign acceptance of the Docker/ModelRouter runs are pending. [Parity evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/323)
 
 ## Troubleshooting
 
 - **Task archive checksum mismatch.** Check the upstream revision and run `git lfs pull` in that checkout. A Git LFS pointer in place of the ZIP will fail the manifest check.
-- **Verifier fails at `pivot_root` or mounting `/proc`.** Check whether the host applies the verifier’s Compose permissions and supports nested namespaces. The verifier records the exception and validation details in `/logs/verifier/official_result.json`.
+- **Verifier fails at `pivot_root` or mounting `/proc`.** Check whether the host applies the verifier’s Compose permissions and supports nested namespaces; on Docker hosts that mask `/proc/*` by default, Bubblewrap requires unmasked `/proc` access (e.g., host-side `security_opt` with `systempaths=unconfined`). The verifier records the exception and validation details in `/logs/verifier/official_result.json`.
 
 ## Citation
 

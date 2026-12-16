@@ -18,7 +18,7 @@
   "artifact_sha256": "ecaa513eaad0a0b42268e03292e60d8ffc9270ca9cb23bb72957cac97367aea4",
   "upstream_reference_fix_pr": "https://github.com/waynchi/gamedevbench/pull/16",
   "upstream_fix_status": "open; not merged",
-  "model_parity_performed": false,
+  "model_parity_performed": true,
   "terminal_capture": {
     "type": "Actual xterm screenshot captured with XGetImage on Xvfb",
     "saved_run_output": true,
@@ -30,5 +30,54 @@
   "public_docker_source_build_smoke": {
     "passed": 1,
     "tasks": 1
+  },
+  "public_docker_full_review_run": {
+    "eval_id": "gdb-harbor-public-review-20261216-3c954caf",
+    "harbor_version": "0.28.0",
+    "base_image_recipe": "published Dockerfiles",
+    "expected": 333,
+    "completed": 333,
+    "passed": 333,
+    "execution_errors": 0,
+    "complete_unique_coverage": true,
+    "matching_formal_test_hashes": 333,
+    "host_only_security_option": "systempaths=unconfined",
+    "evidence_revision": "367c187eef71d6cb8aa8a169a10e99255945340f",
+    "evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/367c187eef71d6cb8aa8a169a10e99255945340f/adapters/gamedevbench/oracle/public-docker-2026-12-16",
+    "local_harbor_job_archive_sha256": "b5af04fe06fa90a9d31b8af7fa043aec4507ab9c8b7dc836c7463ce62952037a",
+    "trial_archive_sha256": "96631011482106068eb748c67035b37f3a9d71f44a1cb1e6f28062c47b68ad62",
+    "controls_archive_sha256": "20e5fe2c4661439b9449f2da2b1488caed2f0d18323e5565773e294c4c0536de",
+    "agent_setup_smokes": {
+      "codex": {
+        "setup_finished_at": "2026-12-16T04:08:34.262163Z",
+        "execution_started_at": "2026-12-16T04:08:34.262456Z",
+        "exception_type": "AgentAuthenticationError"
+      },
+      "claude": {
+        "setup_finished_at": "2026-12-16T04:21:18.122808Z",
+        "execution_started_at": "2026-12-16T04:21:18.123181Z",
+        "exception_type": "AgentAuthenticationError"
+      }
+    },
+    "agent_live_e2e_smoke": {
+      "task_id": "task_0006",
+      "agent": "codex@0.171.0",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh",
+      "setup_started_at": "2026-12-16T06:12:00.831583Z",
+      "setup_finished_at": "2026-12-16T06:12:13.291314Z",
+      "execution_started_at": "2026-12-16T06:12:13.291621Z",
+      "execution_finished_at": "2026-12-16T06:15:31.160735Z",
+      "verifier_finished_at": "2026-12-16T06:16:03.715591Z",
+      "exception_type": null,
+      "reward": 1.0,
+      "passed": true,
+      "formal_test_hashes_match": true,
+      "endpoint_note": "ModelRouter via --allow-agent-host (hostname redacted in public archive)"
+    },
+    "verifier_controls": {
+      "unmodified_starter_reward": 0.0,
+      "unreadable_official_test": "RewardFileNotFoundError"
+    }
   }
 }

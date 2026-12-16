@@ -20,6 +20,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def has_unambiguous_pass(result):
+    if result.success is not True:
+        return False
+    output = (result.details or {}).get('full_output', '')
+    return output.count('VALIDATION_PASSED') == 1 and 'VALIDATION_FAILED' not in output
+
+
 def verify():
     report = {'passed': None, 'confinement': 'strict',
               'kernel_release': os.uname().release, 'compatibility_actions': []}
@@ -98,7 +105,9 @@ def verify():
         report['verifier_hashes_after'] = {p: digest(project / p) for p in binding['verifier_hashes']}
         if report['verifier_hashes_after'] != binding['verifier_hashes']:
             raise RuntimeError('Official verifier bytes changed during validation')
-        report['passed'] = result.success is True
+        report['passed'] = has_unambiguous_pass(result)
+        if result.success and not report['passed']:
+            report['submission_rejection'] = 'Validation output did not contain a single unambiguous pass.'
     except Exception as error:
         report['exception'] = {'type': type(error).__name__, 'message': str(error)}
     return write_result(report, started)
