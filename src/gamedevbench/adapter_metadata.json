@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$75.61",
-        "notes": "Evaluated on Docker + ModelRouter with Harbor 0.28.0 and unmodified public Dockerfiles (30-task parity sample, 3 runs per side: Original 80.00% ± 1.92 pp, Harbor 76.67% ± 0.00 pp; full oracle passed 333/333). Registry publication and campaign platform confirmation are pending."
+        "parity_costs": "$75.88",
+        "notes": "Evaluated on Docker + ModelRouter with Harbor 0.28.0 and unmodified public Dockerfiles (30-task parity sample, concurrency 3, 3 runs per side: Original 77.78% ± 1.11 pp, Harbor 74.44% ± 2.22 pp; full oracle passed 333/333). Registry publication and campaign platform confirmation are pending."
       }
     ]
   }

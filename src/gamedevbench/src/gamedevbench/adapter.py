@@ -133,7 +133,7 @@ class GameDevBenchAdapter:
             raise ValueError("Task names must be stable, unique, and namespaced")
         description = (f"{len(rows)} GameDevBench Godot tasks from waynchi/gamedevbench@{REVISION}. "
                        "Original prompts and formal tests; declared oracle-only reference adaptations. "
-                       "Adapted by xts from the work of Wayne Chi and colleagues. On the fixed 30-task parity sample, Codex 0.171.0 with GPT-6.1 Sol averaged 80.00% pass@1 (original) and 76.67% pass@1 (Harbor) across three runs on Docker.")
+                       "Adapted by xts from the work of Wayne Chi and colleagues. On the fixed 30-task parity sample, Codex 0.171.0 with GPT-6.1 Sol averaged 77.78% pass@1 (original) and 74.44% pass@1 (Harbor) across three runs on Docker.")
         (self.output_dir / "dataset.toml").write_text(
             'schema_version = "1.0"\n\n[dataset]\nname = "gamedevbench/gamedevbench"\n'
             + 'description = ' + json.dumps(description) + '\n'
@@ -241,8 +241,12 @@ class GameDevBenchAdapter:
                 config_text = config_text.replace("build_timeout_sec = 1200.0", "build_timeout_sec = 3600.0")
             (destination / "task.toml").write_text(config_text.replace("{task_id}", task).replace("{revision}", REVISION))
             runtime_dockerfile = (TEMPLATE / "environment/Dockerfile").read_text()
-            for directory, final in ((environment, f"COPY {public_project.name}/ /workspace/\n"),
-                                     (tests, f"COPY verify.py test.sh /tests/\nCOPY {private_payload.name}/ /tests/payload/\n")):
+            agent_stage = (
+                f"COPY {public_project.name}/ /workspace/\n"
+                'RUN timeout 120 "$GODOT_EXEC_PATH" --headless --import --quit --path /workspace || true\n'
+            )
+            verifier_stage = f"COPY verify.py test.sh /tests/\nCOPY {private_payload.name}/ /tests/payload/\n"
+            for directory, final in ((environment, agent_stage), (tests, verifier_stage)):
                 if self.runtime_image:
                     base = "FROM " + self.runtime_image + "\n"
                 else:
